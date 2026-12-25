@@ -39,6 +39,10 @@ It sends only Greenhouse forms, and only when every required answer is one you w
 
 Get a free key at reed.co.uk/developers/jobseeker, put it in `~/.jobkit/reed.key`, then run `python3 reed.py`. It lists jobs only. You apply on Reed or the employer's site.
 
+## Adzuna search
+
+Register free at developer.adzuna.com, put your ID and key on two lines in `~/.jobkit/adzuna.key`, then run `python3 adzuna.py`. It skips jobs already found on Reed.
+
 ## Good to know
 
 1. Search covers only about 55 employers built in, not the whole job market. Put your own list in `~/.jobkit/boards.json`, for example `{"greenhouse": ["company"], "lever": [], "ashby": []}`.
