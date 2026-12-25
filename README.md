@@ -27,7 +27,7 @@ python3 jobkit.py sent JOB_LINK      # after you have pressed submit
 
 ## Good to know
 
-1. Search covers only a short list of employers, not the whole job market. Put your own list in `~/.jobkit/boards.json`, for example `{"greenhouse": ["company"], "lever": [], "ashby": []}`.
+1. Search covers only the 46 employers built in, not the whole job market. Put your own list in `~/.jobkit/boards.json`, for example `{"greenhouse": ["company"], "lever": [], "ashby": []}`.
 2. `preview` and `fill` work with Greenhouse, Lever and Ashby links only.
 3. Some forms save what is typed before you submit.
 4. Warnings are simple text matching. Read the whole advert.

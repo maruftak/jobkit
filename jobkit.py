@@ -12,11 +12,15 @@
 import argparse, concurrent.futures, csv, datetime, html, importlib.util, json, pathlib, re, shutil, sys, urllib.parse, urllib.request
 
 HOME = pathlib.Path.home() / ".jobkit"
-BOARDS = {"greenhouse": ["cloudflare", "elastic", "recordedfuture", "datadog", "sumologic", "hiddenlayer", "monzo", "gitlab"],
-          "lever": ["palantir"], "ashby": ["openai", "refractal", "exponential", "notion"]}
+BOARDS = {"greenhouse": """airbnb anthropic bitwarden bugcrowd canonical cloudflare coinbase datadog dropbox elastic figma
+          gitlab gocardless hiddenlayer huntress mongodb monzo okta recordedfuture reddit scaleai stripe sumologic tailscale
+          togetherai wizinc zscaler""".split(),
+          "lever": ["palantir"],
+          "ashby": """openai refractal exponential notion cohere elevenlabs langchain linear lovable multiverse n8n perplexity
+          ramp semgrep snyk synthesia vanta socket""".split()}
 HOSTS = {"boards.greenhouse.io": "greenhouse", "job-boards.greenhouse.io": "greenhouse",
          "jobs.lever.co": "lever", "jobs.ashbyhq.com": "ashby"}
-CONTACT = {"first name": "first_name", "last name": "last_name", "full name": "name", "name": "name", "email": "email",
+CONTACT = {"first name": "first_name", "last name": "last_name", "full name": "name", "legal name": "name", "name": "name", "email": "email",
            "phone": "phone", "linkedin": "linkedin", "github": "github", "portfolio": "portfolio", "website": "portfolio"}
 NO_AI = r"(without|not use|do not use|don't use)\s+(the use of\s+)?(an?\s+)?(ai|llm|chatgpt)\b|without (ai|llm) generat"
 
@@ -79,33 +83,47 @@ def flags(text):
 
 
 def known_answer(question, profile):
-    q = question.lower().strip(" *:?")
+    q = question.lower().strip(" *✱:?")
     for label, key in CONTACT.items():
         if q in (label, f"{label} url", f"{label} profile"):
             return profile.get(key) or None
     return profile.get("answers", {}).get(question)
 
 
+def label_pattern(label):
+    """Match a form label exactly, allowing "URL", "Profile" and a required mark."""
+    return re.compile(rf"^\s*{label}(\s+(url|profile|profile url))?\s*[*✱]?\s*$", re.I)
+
+
 def fill_page(page, profile):
     """Fill empty, unambiguous contact fields and attach the CV. Never clicks anything."""
     done = []
     for label, key in CONTACT.items():
-        box = page.get_by_label(re.compile(rf"^\s*{label}\s*\*?\s*$", re.I))
+        box = page.get_by_label(label_pattern(label))
         if profile.get(key) and box.count() == 1 and not box.input_value():
             box.fill(profile[key])
             done.append(label)
-    files = page.locator("input[type=file]")
-    if profile.get("cv") and files.count():
-        files.first.set_input_files(str(pathlib.Path(profile["cv"]).expanduser()))
+    every = page.locator("input[type=file]")
+    resume = page.locator("input[type=file][id*=resume i], input[type=file][name*=resume i]")
+    target = resume if resume.count() == 1 else every if every.count() == 1 else None
+    if profile.get("cv") and target:
+        target.set_input_files(str(pathlib.Path(profile["cv"]).expanduser()))
         done.append("CV")
     return done
+
+
+def form_url(url):
+    """The address of the form itself. Greenhouse's embedded form stays put when a company redirects its job page."""
+    kind, board, job = parse_url(url)
+    if kind == "greenhouse":
+        return f"https://job-boards.greenhouse.io/embed/job_app?for={board}&token={job}"
+    return f"https://{urllib.parse.urlsplit(url).hostname}/{board}/{job}" + {"lever": "/apply", "ashby": "/application"}[kind]
 
 
 def fill(url, profile):
     """Fill contact fields and attach the CV in a visible browser. The person reviews and submits."""
     from playwright.sync_api import sync_playwright
-    kind, *_ = parse_url(url)
-    target = url.rstrip("/") + {"lever": "/apply", "ashby": "/application", "greenhouse": ""}[kind]
+    target = form_url(url)
     print("Note: some forms save what is typed before you submit.")
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=False)
@@ -153,9 +171,10 @@ def doctor():
         print(("ok      " if ok else "MISSING ") + label)
 
 
-def rows_from(kind, data):
+def rows_from(kind, name, data):
     if kind == "greenhouse":
-        return [(j["title"], j["location"]["name"], j["absolute_url"]) for j in data["jobs"]]
+        # Some employers publish links to their own site, so build the Greenhouse link that preview and fill accept.
+        return [(j["title"], j["location"]["name"], f"https://job-boards.greenhouse.io/{name}/jobs/{j['id']}") for j in data["jobs"]]
     if kind == "lever":
         return [(j["text"], j.get("categories", {}).get("location", ""), j["hostedUrl"]) for j in data]
     return [(j["title"], j.get("location", ""), j["jobUrl"]) for j in data["jobs"]]
@@ -167,7 +186,7 @@ def read_board(board):
            "lever": f"https://api.lever.co/v0/postings/{name}?mode=json",
            "ashby": f"https://api.ashbyhq.com/posting-api/job-board/{name}"}[kind]
     try:
-        return board, rows_from(kind, get(url))
+        return board, rows_from(kind, name, get(url))
     except (OSError, ValueError, KeyError, TypeError):
         return board, None
 

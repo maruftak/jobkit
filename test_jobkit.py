@@ -13,6 +13,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(jobkit.flags(jobkit.DEMO[1])), 2)
         self.assertIsNone(jobkit.known_answer("Do you need sponsorship?", {"first_name": "Sam"}))
 
+    def test_search_links_are_accepted(self):
+        data = {"jobs": [{"id": 7, "title": "T", "location": {"name": "L"}, "absolute_url": "https://careers.example.com/7"}]}
+        url = jobkit.rows_from("greenhouse", "acme", data)[0][2]
+        self.assertEqual(jobkit.parse_url(url), ("greenhouse", "acme", "7"))
+
     def test_record(self):
         with tempfile.TemporaryDirectory() as d:
             jobkit.HOME = pathlib.Path(d)
