@@ -25,9 +25,19 @@ python3 jobkit.py fill JOB_LINK
 python3 jobkit.py sent JOB_LINK      # after you have pressed submit
 ```
 
+## Automatic mode
+
+```bash
+cp auto.example.json ~/.jobkit/auto.json   # check every answer in it
+python3 auto.py                            # rehearsal, nothing is sent
+python3 auto.py --submit                   # really sends
+```
+
+It sends only Greenhouse forms, and only when every required answer is one you wrote. Anything else is listed for you. A sent application cannot be taken back.
+
 ## Good to know
 
-1. Search covers only the 46 employers built in, not the whole job market. Put your own list in `~/.jobkit/boards.json`, for example `{"greenhouse": ["company"], "lever": [], "ashby": []}`.
+1. Search covers only about 55 employers built in, not the whole job market. Put your own list in `~/.jobkit/boards.json`, for example `{"greenhouse": ["company"], "lever": [], "ashby": []}`.
 2. `preview` and `fill` work with Greenhouse, Lever and Ashby links only.
 3. Some forms save what is typed before you submit.
 4. Warnings are simple text matching. Read the whole advert.

@@ -1,0 +1,17 @@
+{
+  "titles": "secur|soc\\b|cyber|penetration|it support|service desk|help ?desk|support engineer|systems? admin|it technician|it operations|network|infrastructure|ai engineer|machine learning|qa engineer|devops|software engineer",
+  "levels": "junior|graduate|grad\\b|entry|associate|apprentice|early career|trainee|\\bi\\b|1st line|first line|level 1|it support|service desk|help ?desk|soc analyst",
+  "skip_titles": "senior|\\bsr\\b|staff|principal|lead|manager|director|head|\\bii\\b|\\biii\\b|architect|sales|account|marketing|finance|legal|tax",
+  "locations": "london|united kingdom|\\buk\\b|manchester|leeds|bristol|edinburgh|cardiff|glasgow|birmingham",
+  "max_years": 1,
+  "daily_limit": 10,
+  "cvs": [],
+  "answers": [
+    ["sponsor", "Yes"],
+    ["(legally )?(authori[sz]ed|right|eligible) to work", "Yes"],
+    ["reside in the (uk|united kingdom)", "Yes"],
+    ["how did you hear", "Company careers page"],
+    ["notice period|when (can|could) you start|availab", "1 month"],
+    ["salary", "28000"]
+  ]
+}

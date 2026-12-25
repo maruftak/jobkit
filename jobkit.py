@@ -14,7 +14,8 @@ import argparse, concurrent.futures, csv, datetime, html, importlib.util, json, 
 HOME = pathlib.Path.home() / ".jobkit"
 BOARDS = {"greenhouse": """airbnb anthropic bitwarden bugcrowd canonical cloudflare coinbase datadog dropbox elastic figma
           gitlab gocardless hiddenlayer huntress mongodb monzo okta recordedfuture reddit scaleai stripe sumologic tailscale
-          togetherai wizinc zscaler""".split(),
+          togetherai wizinc zscaler
+          wise deliveroo tripadvisor graphcore cleo trustpilot form3 multiverse snyk""".split(),
           "lever": ["palantir"],
           "ashby": """openai refractal exponential notion cohere elevenlabs langchain linear lovable multiverse n8n perplexity
           ramp semgrep snyk synthesia vanta socket""".split()}
