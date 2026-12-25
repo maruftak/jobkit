@@ -10,9 +10,12 @@ import jobkit
 SEARCHES = ["junior penetration tester", "graduate cyber security", "junior soc analyst", "junior cyber security analyst",
             "1st line support", "it support technician", "service desk analyst", "graduate it", "junior ai engineer",
             "junior network engineer", "graduate software engineer"]
-RELEVANT = r"cyber|secur(ity)? (analyst|engineer|consultant)|soc\b|penetration|support|service desk|help ?desk|\bit\b|network|system|software|developer|\bai\b|devops|technician"
+RELEVANT = r"cyber|secur(ity)? (analyst|engineer|consultant)|soc\b|penetration|(it|application|technical|desktop|1st line|first line) support|service desk|help ?desk|\bit\b|network|systems?\b|software|developer|\bai\b|devops|it technician"
 SENIOR = r"senior|\bsr\b|lead|manager|head of|principal|director|architect|security (officer|guard)|door|sales|recruit|care|teach"
 TRAINING = r"trainee|training (course|programme)|placement|career change|no experience (needed|required)"
+
+
+TRAINERS = r"\bITOL\b|newto training|e-careers|learning people|career switch|training"
 
 
 def search(key, words, location, min_salary):
@@ -29,7 +32,7 @@ def search(key, words, location, min_salary):
 def keep(job):
     """Drop senior roles, unrelated jobs and paid training courses dressed up as jobs."""
     title = job.get("jobTitle", "")
-    return bool(re.search(RELEVANT, title, re.I) and not re.search(SENIOR, title, re.I) and not re.search(TRAINING, title, re.I))
+    return bool(not re.search(TRAINERS, job.get("employerName", ""), re.I) and re.search(RELEVANT, title, re.I) and not re.search(SENIOR, title, re.I) and not re.search(TRAINING, title, re.I))
 
 
 def main():
