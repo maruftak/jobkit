@@ -35,6 +35,10 @@ python3 auto.py --submit                   # really sends
 
 It sends only Greenhouse forms, and only when every required answer is one you wrote. Anything else is listed for you. A sent application cannot be taken back.
 
+## Reed search
+
+Get a free key at reed.co.uk/developers/jobseeker, put it in `~/.jobkit/reed.key`, then run `python3 reed.py`. It lists jobs only. You apply on Reed or the employer's site.
+
 ## Good to know
 
 1. Search covers only about 55 employers built in, not the whole job market. Put your own list in `~/.jobkit/boards.json`, for example `{"greenhouse": ["company"], "lever": [], "ashby": []}`.
